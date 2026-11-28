@@ -32,9 +32,9 @@ When the API adds an endpoint, the change is usually three files: a type in `src
 
 ## Commands
 
-**This project uses `pnpm`, not `npm`.** CI runs `pnpm install --frozen-lockfile` against `pnpm-lock.yaml`; using `npm` will produce a `package-lock.json` that does not belong in the repo.
+**This project uses `pnpm`, not `npm`.** The gate runs `pnpm install --frozen-lockfile` against `pnpm-lock.yaml`; using `npm` will produce a `package-lock.json` that does not belong in the repo.
 
-Every command below is one CI actually runs (`.github/workflows/ci.yml`):
+Every command below is one the factory gate runs (nopaque/factory, `factory/checks/node-sdk.sh`; the pull-request workflow `ci.yml` was removed on 28 November 2026):
 
 ```bash
 pnpm install --frozen-lockfile
@@ -47,7 +47,7 @@ pnpm build         # tsup
 node ./tests/smoke/verify-exports.mjs   # dual ESM+CJS resolution check
 ```
 
-CI runs all five on Node 20 and Node 22. **Run at least `pnpm lint && pnpm type-check && pnpm test && pnpm build` before opening a PR.**
+The gate runs all five on Node 20 and Node 22. **Run at least `pnpm lint && pnpm type-check && pnpm test && pnpm build` before opening a PR.**
 
 ### Integration tests place real API calls
 
