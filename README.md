@@ -254,6 +254,49 @@ await client.numbers.update(order.number.numberId, { uses: ['load'] });
 await client.numbers.release(order.number.numberId); // billing stops
 ```
 
+### Evals
+
+An eval is a scripted voice test: each turn waits for the agent to say
+something (the gate), then plays a pre-generated clip of the caller's line.
+The `evals` feature must be enabled for the workspace; until it is, every
+method throws `PermissionError` with `code === 'FEATURE_NOT_ENABLED'`.
+
+Saving an eval generates speech, which is billed and counts against the
+monthly character cap. Running one places a real, billed call. `create`,
+`update` and `run` are never retried automatically.
+
+```ts
+const saved = await client.evals.create({
+  name: 'Balance check',
+  phoneNumber: '+447700900000',
+  voiceId, // from client.testing.listVoices()
+  turns: [
+    {
+      gate: { expected: 'How can I help you today?' }, // threshold 90, timeout 30 s by default
+      say: "I'd like to check my balance.",
+      assertions: { maxResponseLatencyMs: 2500 },
+    },
+    { gate: { expected: 'Please say your account number.' }, say: 'One two three four five six.' },
+  ],
+  finalGate: { expected: 'Your balance is' }, // required to run
+});
+// A turn whose clip could not be made is in `saved.failedTurns`, and the eval
+// is saved with `ready: false`. Update it (a full replacement, with the
+// `version` you read) to retry.
+
+const { run } = await client.evals.run(saved.id);
+// Settled when verdict.result is not PENDING; the judge can still be pending
+// after the call completes.
+const settled = await client.evals.waitForRun(saved.id, run.id);
+console.log(settled.verdict.result, settled.verdict.failedChecks[0]);
+
+for await (const r of client.evals.listRuns(saved.id)) console.log(r.id, r.verdict.result);
+```
+
+`run` throws `ConflictError` with `code` `EVAL_NOT_READY`, `EVAL_NO_FINAL_GATE`
+or `EVAL_CLIP_MISSING` when the eval cannot be run, and `update` throws it with
+`VERSION_CONFLICT` when the eval changed since you read it.
+
 ## Features
 
 - Full coverage of the Nopaque REST API via API-key auth

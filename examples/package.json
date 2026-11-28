@@ -7,6 +7,7 @@
     "mapping": "tsx mappingAndWait.ts",
     "audio": "tsx audioUpload.ts",
     "surveys": "tsx surveys.ts",
+    "evals": "tsx evals.ts",
     "cjs": "node commonjs.js"
   },
   "dependencies": {

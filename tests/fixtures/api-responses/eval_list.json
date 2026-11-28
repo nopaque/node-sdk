@@ -1,0 +1,31 @@
+{
+  "evals": [
+    {
+      "id": "ev_7c1d",
+      "name": "Balance check",
+      "phoneNumber": "+447700900000",
+      "voiceId": "Telnyx.NaturalHD.astra",
+      "backgroundNoise": "cafe",
+      "turnCount": 2,
+      "ready": true,
+      "hasFinalGate": true,
+      "version": 2,
+      "createdAt": "2026-11-28T10:00:00.000Z",
+      "updatedAt": "2026-11-28T10:05:00.000Z"
+    },
+    {
+      "id": "ev_2a90",
+      "name": "Opening hours",
+      "phoneNumber": "+447700900001",
+      "carrierRouteId": "crt_1",
+      "voiceId": "Telnyx.NaturalHD.astra",
+      "turnCount": 1,
+      "ready": false,
+      "hasFinalGate": false,
+      "version": 1,
+      "createdAt": "2026-11-27T09:00:00.000Z",
+      "updatedAt": "2026-11-27T09:00:00.000Z"
+    }
+  ],
+  "count": 2
+}

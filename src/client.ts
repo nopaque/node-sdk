@@ -8,6 +8,7 @@ import { DigitalComplianceResource } from './resources/digitalCompliance.js';
 import { DigitalTestConfigsResource } from './resources/digitalTestConfigs.js';
 import { DigitalTestingResource } from './resources/digitalTesting.js';
 import { EnrichmentResource } from './resources/enrichment.js';
+import { EvalsResource } from './resources/evals.js';
 import { LoadTestingResource } from './resources/loadTesting.js';
 import { MappingResource } from './resources/mapping.js';
 import { MissionTestConfigsResource } from './resources/missionTestConfigs.js';
@@ -38,6 +39,7 @@ export class Nopaque {
   readonly digitalCompliance: DigitalComplianceResource;
   readonly surveys: SurveysResource;
   readonly numbers: NumbersResource;
+  readonly evals: EvalsResource;
 
   private readonly transport: Transport;
 
@@ -62,6 +64,7 @@ export class Nopaque {
     this.digitalCompliance = new DigitalComplianceResource(this.transport);
     this.surveys = new SurveysResource(this.transport);
     this.numbers = new NumbersResource(this.transport);
+    this.evals = new EvalsResource(this.transport);
   }
 
   close(): void {

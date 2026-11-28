@@ -1,0 +1,22 @@
+{
+  "message": "Eval run started",
+  "run": {
+    "id": "tr_e91",
+    "evalId": "ev_7c1d",
+    "evalName": "Balance check",
+    "evalVersion": 2,
+    "runType": "eval",
+    "status": "pending",
+    "verdict": {
+      "result": "PENDING",
+      "failedChecks": [],
+      "judge": {
+        "state": "PENDING",
+        "reason": null
+      },
+      "checkedAt": "2026-11-28T11:00:00.000Z"
+    },
+    "startedAt": "2026-11-28T11:00:00.000Z",
+    "totalSteps": 3
+  }
+}
