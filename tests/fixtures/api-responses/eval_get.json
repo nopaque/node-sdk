@@ -1,0 +1,53 @@
+{
+  "id": "ev_7c1d",
+  "workspaceId": "ws_3f9a",
+  "name": "Balance check",
+  "phoneNumber": "+447700900000",
+  "voiceId": "Telnyx.NaturalHD.astra",
+  "backgroundNoise": "cafe",
+  "rubric": "The agent reads the balance back and offers nothing else.",
+  "turns": [
+    {
+      "id": "tn_1a",
+      "gate": {
+        "expected": "How can I help you today?",
+        "threshold": 90,
+        "timeout": 30
+      },
+      "say": "I'd like to check my balance.",
+      "assertions": {
+        "maxResponseLatencyMs": 2500
+      },
+      "clip": {
+        "audioId": "aud_e1",
+        "hash": "3b7f0c9a1d2e",
+        "durationSecs": 1.8
+      }
+    },
+    {
+      "id": "tn_2b",
+      "gate": {
+        "expected": "Please say your account number.",
+        "threshold": 90,
+        "timeout": 30
+      },
+      "say": "One two three four five six.",
+      "clip": {
+        "audioId": "aud_e2",
+        "hash": "9a4c2e7b5f10",
+        "durationSecs": 2.6
+      }
+    }
+  ],
+  "finalGate": {
+    "expected": "Your balance is",
+    "threshold": 90,
+    "timeout": 30
+  },
+  "ready": true,
+  "version": 2,
+  "createdAt": "2026-11-28T10:00:00.000Z",
+  "updatedAt": "2026-11-28T10:05:00.000Z",
+  "createdBy": "usr_1",
+  "updatedBy": "usr_1"
+}

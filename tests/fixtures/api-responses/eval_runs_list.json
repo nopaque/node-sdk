@@ -1,0 +1,70 @@
+{
+  "runs": [
+    {
+      "id": "tr_e91",
+      "evalId": "ev_7c1d",
+      "evalName": "Balance check",
+      "evalVersion": 2,
+      "runType": "eval",
+      "status": "completed",
+      "outcome": "PASS",
+      "verdict": {
+        "result": "FAIL",
+        "failedChecks": [
+          {
+            "kind": "reply_latency",
+            "turnIndex": 0,
+            "turnId": "tn_1a",
+            "passed": false,
+            "reason": "over_limit",
+            "limitMs": 2500,
+            "measuredMs": 3120
+          }
+        ],
+        "judge": {
+          "state": "PASSED",
+          "reason": "The balance was read back.",
+          "judgeVersion": "judge-v1",
+          "judgedAt": "2026-11-28T11:03:10.000Z"
+        },
+        "checkedAt": "2026-11-28T11:03:00.000Z"
+      },
+      "startedAt": "2026-11-28T11:00:00.000Z",
+      "completedAt": "2026-11-28T11:02:40.000Z",
+      "totalSteps": 3
+    },
+    {
+      "id": "tr_e80",
+      "evalId": "ev_7c1d",
+      "evalName": "Balance check",
+      "evalVersion": 2,
+      "runType": "eval",
+      "status": "failed",
+      "outcome": "ERROR",
+      "verdict": {
+        "result": "ERROR",
+        "failedChecks": [
+          {
+            "kind": "gate",
+            "turnIndex": 1,
+            "turnId": "tn_2b",
+            "passed": false,
+            "reason": "error",
+            "expected": "Please say your account number.",
+            "threshold": 90
+          }
+        ],
+        "judge": {
+          "state": "SKIPPED",
+          "reason": null,
+          "skippedReason": "call_incomplete"
+        },
+        "checkedAt": "2026-11-28T10:40:00.000Z"
+      },
+      "startedAt": "2026-11-28T10:38:00.000Z",
+      "completedAt": "2026-11-28T10:39:50.000Z",
+      "totalSteps": 3
+    }
+  ],
+  "nextCursor": "eyJpZCI6InRyX2U4MCJ9"
+}

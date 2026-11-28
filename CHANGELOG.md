@@ -6,6 +6,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `client.evals` (new `EvalsResource`) for scripted voice tests, behind the
+  `evals` feature (`PermissionError` with `code === 'FEATURE_NOT_ENABLED'`
+  until it is enabled for the workspace): `list`, `create`, `get`, `update`
+  (a full replacement, with the `version` read), `delete`, `run`,
+  `listRuns` / `listRunsPage` (following `nextCursor`), `getRun`, and
+  `waitForRun`, which polls until `verdict.result` is not `PENDING`.
+  `create` and `update` generate speech and `run` places a real call, so
+  none of the three is ever retried. New types in `src/types/evals.ts`,
+  copied from the API's handler shapes. Example in `examples/evals.ts`; an
+  opt-in integration test in `tests/integration/evals.test.ts` runs only
+  when `NOPAQUE_EVAL_PHONE_NUMBER` is set.
+
 ## [0.16.0] - 2026-11-16
 
 ### Added

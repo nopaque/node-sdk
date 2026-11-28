@@ -42,4 +42,31 @@ describe('billed and call-placing POSTs are never retried', () => {
     await expect(c.batches.rerun('br_1')).rejects.toThrow();
     expect(fetch).toHaveBeenCalledTimes(1);
   });
+
+  // Saving an eval generates speech (billed, and counted against the monthly
+  // character cap); running one places a call.
+  const evalBody = {
+    name: 'e',
+    phoneNumber: '+447700900000',
+    voiceId: 'v',
+    turns: [{ gate: { expected: 'hello' }, say: 'hi' }],
+  };
+
+  it('evals.create', async () => {
+    const { fetch, c } = droppingClient();
+    await expect(c.evals.create(evalBody)).rejects.toThrow();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('evals.update', async () => {
+    const { fetch, c } = droppingClient();
+    await expect(c.evals.update('ev_1', { ...evalBody, version: 1 }, { maxRetries: 5 })).rejects.toThrow();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('evals.run', async () => {
+    const { fetch, c } = droppingClient();
+    await expect(c.evals.run('ev_1')).rejects.toThrow();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
 });

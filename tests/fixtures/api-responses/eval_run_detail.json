@@ -1,0 +1,90 @@
+{
+  "id": "tr_e91",
+  "evalId": "ev_7c1d",
+  "evalName": "Balance check",
+  "evalVersion": 2,
+  "runType": "eval",
+  "status": "completed",
+  "outcome": "PASS",
+  "verdict": {
+    "result": "FAIL",
+    "failedChecks": [
+      {
+        "kind": "reply_latency",
+        "turnIndex": 0,
+        "turnId": "tn_1a",
+        "passed": false,
+        "reason": "over_limit",
+        "limitMs": 2500,
+        "measuredMs": 3120
+      }
+    ],
+    "judge": {
+      "state": "PASSED",
+      "reason": "The balance was read back.",
+      "judgeVersion": "judge-v1",
+      "judgedAt": "2026-11-28T11:03:10.000Z"
+    },
+    "checkedAt": "2026-11-28T11:05:00.000Z"
+  },
+  "startedAt": "2026-11-28T11:00:00.000Z",
+  "completedAt": "2026-11-28T11:02:40.000Z",
+  "totalSteps": 3,
+  "audioId": "aud_rec_e91",
+  "turns": [
+    {
+      "index": 0,
+      "turnId": "tn_1a",
+      "say": "I'd like to check my balance.",
+      "gate": {
+        "expected": "How can I help you today?",
+        "threshold": 90,
+        "timeout": 30,
+        "outcome": "PASS",
+        "heard": "How can I help you today?",
+        "similarity": 97
+      },
+      "assertions": {
+        "maxResponseLatencyMs": 2500
+      },
+      "timing": {
+        "replyLatencyMs": 3120,
+        "deadAirMs": null,
+        "deadAirStartMs": null,
+        "windowMs": 8000,
+        "closedBy": "gate_matched",
+        "clipEndSource": "playback_ended"
+      },
+      "checks": {
+        "replyLatency": {
+          "limitMs": 2500,
+          "passed": false,
+          "measuredMs": 3120
+        }
+      }
+    },
+    {
+      "index": 1,
+      "turnId": "tn_2b",
+      "say": "One two three four five six.",
+      "gate": {
+        "expected": "Please say your account number.",
+        "threshold": 90,
+        "timeout": 30,
+        "outcome": "PASS",
+        "heard": "Please say your account number.",
+        "similarity": 100
+      },
+      "timing": null,
+      "checks": {}
+    }
+  ],
+  "finalGate": {
+    "expected": "Your balance is",
+    "threshold": 90,
+    "timeout": 30,
+    "outcome": "PASS",
+    "heard": "Your balance is two hundred pounds.",
+    "similarity": 92
+  }
+}

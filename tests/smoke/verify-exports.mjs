@@ -16,9 +16,11 @@ if (!existsSync(dtsPath)) throw new Error(`Missing types: ${dtsPath}`);
 // ESM import
 const esm = await import('../../dist/index.mjs');
 if (!esm.Nopaque) throw new Error('ESM export missing Nopaque class');
+if (!esm.EvalsResource) throw new Error('ESM export missing EvalsResource class');
 
 // CJS require
 const cjs = require('../../dist/index.cjs');
 if (!cjs.Nopaque) throw new Error('CJS export missing Nopaque class');
+if (!cjs.EvalsResource) throw new Error('CJS export missing EvalsResource class');
 
 console.log('OK — dual ESM+CJS resolution verified');

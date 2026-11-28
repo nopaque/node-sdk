@@ -15,6 +15,12 @@ import type {
   ComplianceRegulation,
   ComplianceReport,
   ComplianceReportTest,
+  Eval,
+  EvalList,
+  EvalRunDetail,
+  EvalRunSummary,
+  EvalSaveResult,
+  StartEvalRunResult,
   LoadTestStatusResponse,
   MappingStep,
   MappingTree,
@@ -197,5 +203,91 @@ describe('audio.createUploadUrl', () => {
       metadata: { displayName: 'Hello' },
     });
     expect(JSON.parse(calls[0].init.body as string).metadata).toEqual({ displayName: 'Hello' });
+  });
+});
+
+// Built from api packages/functions/evals/handlers.ts, testing/eval-runs.ts and
+// evals/verdict.ts (nopaque/api main, adc51824, 28 November 2026).
+describe('evals', () => {
+  it('create (201): the eval as stored, a turn without a clip, and failedTurns', async () => {
+    const body = fixture<EvalSaveResult>('eval_create');
+    const { fetch } = makeQueuedFetch([{ status: 201, body }]);
+    const e: EvalSaveResult = await client(fetch).evals.create({
+      name: body.name,
+      phoneNumber: body.phoneNumber,
+      voiceId: body.voiceId,
+      turns: body.turns.map((t) => ({ gate: { expected: t.gate.expected }, say: t.say })),
+    });
+    expect(e.ready).toBe(false);
+    expect(e.version).toBe(1);
+    expect(e.turns[0].clip?.durationSecs).toBe(1.8);
+    expect(e.turns[0].assertions?.maxResponseLatencyMs).toBe(2500);
+    expect(e.turns[1].clip).toBeNull();
+    expect(e.turns[1].clipError?.code).toBe('TTS_MONTHLY_LIMIT_REACHED');
+    expect(e.failedTurns).toEqual([
+      { turnId: 'tn_2b', index: 1, code: 'TTS_MONTHLY_LIMIT_REACHED', message: e.turns[1].clipError?.message },
+    ]);
+    expect(e.finalGate).toEqual({ expected: 'Your balance is', threshold: 90, timeout: 30 });
+  });
+
+  it('list: {evals, count}, newest first, with hasFinalGate', async () => {
+    const { fetch } = makeQueuedFetch([{ body: fixture<EvalList>('eval_list') }]);
+    const l: EvalList = await client(fetch).evals.list();
+    expect(l.count).toBe(2);
+    expect(l.evals.map((e) => e.id)).toEqual(['ev_7c1d', 'ev_2a90']);
+    expect(l.evals[0].turnCount).toBe(2);
+    expect(l.evals[1].hasFinalGate).toBe(false);
+    expect(l.evals[1].carrierRouteId).toBe('crt_1');
+  });
+
+  it('get: the stored eval', async () => {
+    const { fetch } = makeQueuedFetch([{ body: fixture<Eval>('eval_get') }]);
+    const e: Eval = await client(fetch).evals.get('ev_7c1d');
+    expect(e.ready).toBe(true);
+    expect(e.version).toBe(2);
+    expect(e.backgroundNoise).toBe('cafe');
+    expect(e.turns.every((t) => t.clip !== null)).toBe(true);
+    expect(e.createdBy).toBe('usr_1');
+  });
+
+  it('run (202): message and a pending run summary', async () => {
+    const { fetch } = makeQueuedFetch([{ status: 202, body: fixture<StartEvalRunResult>('eval_run_start') }]);
+    const r: StartEvalRunResult = await client(fetch).evals.run('ev_7c1d');
+    expect(r.message).toBe('Eval run started');
+    expect(r.run.runType).toBe('eval');
+    expect(r.run.status).toBe('pending');
+    expect(r.run.verdict.result).toBe('PENDING');
+    expect(r.run.verdict.judge).toEqual({ state: 'PENDING', reason: null });
+    expect(r.run.totalSteps).toBe(3);
+  });
+
+  it('listRuns: runs with their verdicts, and nextCursor', async () => {
+    const body = fixture<{ runs: EvalRunSummary[]; nextCursor: string }>('eval_runs_list');
+    const { fetch } = makeQueuedFetch([{ body }]);
+    const page = await client(fetch).evals.listRunsPage('ev_7c1d');
+    expect(page.nextToken).toBe(body.nextCursor);
+    const [failed, errored] = page.items;
+    expect(failed.verdict.result).toBe('FAIL');
+    expect(failed.verdict.failedChecks[0]).toMatchObject({ kind: 'reply_latency', reason: 'over_limit', measuredMs: 3120 });
+    expect(failed.verdict.judge?.state).toBe('PASSED');
+    expect(errored.verdict.result).toBe('ERROR');
+    expect(errored.verdict.judge?.skippedReason).toBe('call_incomplete');
+    expect(errored.verdict.failedChecks[0].turnId).toBe('tn_2b');
+  });
+
+  it('getRun: turns with gate outcome, timing and checks, and the final gate', async () => {
+    const { fetch } = makeQueuedFetch([{ body: fixture<EvalRunDetail>('eval_run_detail') }]);
+    const r: EvalRunDetail = await client(fetch).evals.getRun('ev_7c1d', 'tr_e91');
+    expect(r.verdict.result).toBe('FAIL');
+    expect(r.turns[0].gate.outcome).toBe('PASS');
+    expect(r.turns[0].gate.similarity).toBe(97);
+    expect(r.turns[0].timing?.replyLatencyMs).toBe(3120);
+    expect(r.turns[0].timing?.deadAirMs).toBeNull();
+    expect(r.turns[0].checks.replyLatency).toEqual({ limitMs: 2500, passed: false, measuredMs: 3120 });
+    expect(r.turns[1].timing).toBeNull();
+    expect(r.turns[1].checks).toEqual({});
+    expect(r.finalGate.outcome).toBe('PASS');
+    expect(r.finalGate.heard).toBe('Your balance is two hundred pounds.');
+    expect(r.audioId).toBe('aud_rec_e91');
   });
 });
